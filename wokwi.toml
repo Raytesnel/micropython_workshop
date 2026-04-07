@@ -1,0 +1,4 @@
+[wokwi]
+version = 1
+elf = "ESP32_GENERIC_C3-20251209-v1.27.0.bin"
+firmware = "ESP32_GENERIC_C3-20251209-v1.27.0.bin"
