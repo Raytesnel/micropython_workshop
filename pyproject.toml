@@ -1,0 +1,8 @@
+[project]
+name = "micropython-workshop"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.13"
+dependencies = [
+    "mpremote>=1.28.0",
+]

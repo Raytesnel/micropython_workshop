@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "author": "Raytesnel",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": -72, "left": 139, "attrs": {} },
+    {
+      "type": "wokwi-led",
+      "id": "led1",
+      "top": -118.8,
+      "left": 13.4,
+      "attrs": { "color": "red" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 23.15,
+      "left": 38.4,
+      "attrs": { "value": "220" }
+    }
+  ],
+  "connections": [
+    [ "led1:A", "esp:2", "green", [ "h230.4", "v168" ] ],
+    [ "led1:C", "r1:1", "green", [ "h0.4", "v115.2" ] ],
+    [ "r1:2", "esp:GND.1", "green", [ "h18", "v52.8" ] ]
+  ],
+  "dependencies": {}
+}

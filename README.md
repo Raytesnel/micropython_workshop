@@ -1,166 +1,163 @@
 # MicroPython
 
-A nice demo day about MicroPython with the use of ESP32 boards.
+A workshop about MicroPython with the use of ESP32 boards.
 
-For the sake of time, the ESP32s that are handed to you are already flashed with MicroPython.
-If you want to know more on how to do this and what happened, see:
-[micropython gettings started docs](https://docs.micropython.org/en/latest/esp32/tutorial/intro.html#)
+Since not everyone has access to a physical ESP32, we start with simulation to lower the barrier and focus on software first. Later, everything can be transferred to real hardware.
+for the simulation we use[wokwi](https://wokwi.com/esp32).
+
+# Setup
+You can go directly to [wokwi-esp32](https://wokwi.com/projects/new/micropython-esp32).
+there we have our `main.py` and `diagram.json` 
+`main.py` will be run if saved, `diagram.json` is our hardware connections
+
 
 # Hello World
+Let’s start with a simple exercise to get the simulation working.
+(1) get access to the REPL on the device, and (2) let a LED blink.
+before we start, update the `diagram.json` with the `led.json` content from this repo and restart the simulation.
 
-Let's start with a simple excercise to get the device alive. The goal of this excercise is to
-(1) get access to the REPL on the device, and (2) let the LED on the device blink.
+### MicroPython REPL
+One of the nicest features in micropython is the Python REPL on the microcontroller.
+in wokwi the REPL appears in the serial monitor as `>>>`.
 
-## Requirements Hello World
+Try this in the REPL:
+```python
+from machine import Pin
 
-Minimum requirements:
+led_pin = Pin(2, Pin.OUT)
 
-- ESP32 with MicroPython installed (if you want to install your
-  own, see [MicroPython docs](https://docs.micropython.org/en/latest/esp32/tutorial/intro.html))
-- PyCharm >v2023.1.4 (on newer versions the plugin doesn't work :unamused:) with MicroPython plugin
+led_pin.value(1)  # LED on
+led_pin.value(0)  # LED off
+```
+you should see blinking the led on the device if everything works.
 
-  or
+### Most used key combinations
 
-- VS Code with [RT-Thread MicroPython](https://marketplace.visualstudio.com/items?itemName=RT-Thread.rt-thread-micropython) extension installed 
-- Micro-USB (with data wires)
+- CTRL-C → Stop current program
+- CTRL-D → Restart (boot.py + main.py)
+- CTRL-A → Raw REPL (used for uploading files)
 
-## Installation for PyCharm
 
-### Installing MicroPython plugin
+# Basics of micropython
+The REPL is nice for debugging, but for writing a program we need to use the `boot.py` and `main.py`. 
+boot.py is not always used, and some setup code like connecting to wifi/mqtt is writen there. after the `boot.py` is finished, 
+micropython is calling automaticly `main.py` if `main.py` is finished the `REPL` is opened again. (ctrl-D for restarting the loop again).
+next assignments should be written in the `main.py` and by restarting the simulator you would see the results.
+normally we will upload the `main.py` to the device and needed files and use the repl to watch or debug. but due to simulation we need to run the simulation and then upload the file to simulation 
+in Wokwi this is done when refreshing the simulation, after `main.py` is done it returns to the REPL
 
-In PyCharm go to file -> settings -> plugins and search for MicroPython (from JetBrains) and install the plugin.
-Before we can program with MicroPython we need to tell the IDE that we are gonna use MicroPython instead of normal python.
+### Assigment_1 (output)
+Use the snippet from the led blinking and update this to let te blink in a looping effect:
+Start slow (1 s between blinks), then speed it up (0.05 s), like a “charging effect”
 
-To do so:
+### Assigment_2 (PWM)
+Pulse Width Modulation this is simulated a variable voltage by turning on and off fast enough. 
+This is mostly used in leds and motors.
+Update `Assigment_1` and make your LED “breathe” like a tiny robot heart. 
 
-- Make a new project in PyCharm (if not already done).
-- Go to file -> settings -> languages & Frameworks -> MicroPython.
-- Enable the 'Enable Micropython support'-option, set the device type to ESP8266 and enable 'Auto-detect
-  device path' and press OK/Apply.
-- Now, if you go to a python file (like main.py) PyCharm will ask you to install the missing packages of
-  MicroPython, please install them ('pyserial>=3.5,4.0', 'docopt>=0.6.2,0.7', 'adafruit-ampy>=1.0.5,1.1').
-- In file -> settings -> project -> project structure, please exlude all .venv and other folders to exclude.
-  Otherwise these will also be uploaded to the device.
+### Assigment_3 (Input)
+Pin.PULL_UP / PULL_DOWN more info for that
+update the `diagram.json` with the `button.json` to get a button inside the simulation 
+Update previous snippet but instead of starting immediately the blinking, we wait on the button press.
+When button is pressed the light should start blinking.
+Blinking stops or restarts when button is pressed again.
 
-### Connecting to the ESP32
+### Assignment_4 (ADC)
+Analog-to-Digital Converter is used in alot of sensors. most sensors will give as signal a range between 0-3.3 volts.
+update the `diagram.json` with the `potential_meter.json` to get a potentiometer inside the simulation
+update the script to map the potentiometer input with the intensity of the led (PWM)
 
-If everything is okay, you now see a big "M" next to your integrated terminal. This is the MicroPython terminal.
+### Assigment_6 (sleep cycles)
+deepsleep is one of the reasons you could choose for a microcontroller. This deepsleep is like turning everything everything off except the rtc (for counting).
+by this we can put the device (off) to save battery and turn it on in the morning to update some sensors.
+Simulate a “night mode”: the device sleeps and wakes up periodically, Turning off for 10 sec and then when waking up print `"hello world"` and go back to sleep again.
 
-If you click it you have 3 buttons:
+### Assigment_5 (Interrupts)
+update the `diagram.json` with the `button.json` to get a button inside the simulation
+let device sleep like above but now without wake-up time, wake up when button pressed.
 
-- Refresh the connection to the device.
-- Stop the communication with the device.
-- Clear the terminal screen (bin icon).
+### Assigment_6 (Timers)
+update the `diagram.json` with the `stepper_motor.json` to get a dc motor inside the simulation
+Most sensors etc needing some delays or waits before you get response, you give them a signal to do (like turning a motor) and want to wait 5 sec.
+the normal python `sleep(5)` will take the whole micropython hostage. try to keep the loop non blocking(ish)
 
-To upload files to your board, the normal run command (play button) will upload your local code to the device.
+### Assigment_7 (modules)
+Even though Wokwi runs `main.py`, you can structure like this:
+`main.py`
+`led.py`
+like normal you can import it as
+```python
+# main.py
+from led import blink
 
-## Installation for VS Code
+blink()
+```
+let's structure the stepper motor of asssignment 6 in its own module.
 
-### Installing MicroPython extension
+# Communication
 
-VScode --> Extension menu search for Micropython and select the RT-Thread Micropython (I know..)
-install it, reload and done.
-to start a micropython project you need to make a new micropython project by clicking the plus icon in the left bottom
-corner("create micropython project"), follow steps to make and select folder and done.
+### WiFi
+...
+### MQTT
+to listen or send messages to the simulated device
+got to [hivemq](https://www.hivemq.com/demos/websocket-client/) and send a message to the topic (
+### Communication Protocols)
+#### UART -> Serial pipe between two devices  (tx/rx)
+```python 
+from machine import UART
 
-### Connecting to the ESP32
+uart = UART(1, baudrate=9600, tx=17, rx=16)
 
-In the left bottom corner you can (from left to right):
+uart.write("Hello UART\n")
 
-- Create a new micropython project (already done).
-- (Dis)connect to device.
-- Sync your local working directory with device (1 way uploading to device).
-- Run the current file on device (nice debugging tool).
-- Code suggestions (don't know what it does).
-- Stop the microcontrollers program, (kind of ctrl-C).
+while True:
+    if uart.any():
+        print(uart.read())
+```
+#### IC2 -> many devices share same 2 wires
+```python
+from machine import I2C, Pin
 
-After selecting some code, you can right-click it to only run the selected text on the device (really nice).
+i2c = I2C(0, scl=Pin(22), sda=Pin(21))
 
-## MicroPython REPL
+devices = i2c.scan()
 
-One of the nice features is the python REPL on the microcontroller. There we can test code snippets or write code
-and communicate with the device. To enter the REPL, connect with the device (PyCharm: refresh, VS Code: connect)
-and you will see somthing happening in the terminal. If all went right, you now see our nice `>>` from the
-microcontroller. If you see weird stuff, try pressing CTRL-C (maybe the microcontroller was stuck in a program).
+print("I2C devices found:", devices)
+```
+#### SPI -> More Wire More Speed
+```python 
+from machine import SPI, Pin
 
-Most used key combinations:
+spi = SPI(
+    1,
+    baudrate=1000000,
+    polarity=0,
+    phase=0,
+    sck=Pin(18),
+    mosi=Pin(23),
+    miso=Pin(19)
+)
 
-- CTRL-C -> stop current program on device
-- CTRL-D -> start boot.py and main.py
-- CTRL-A -> enter Raw REPL (needed to upload files)
+print("SPI initialized:", spi)
+```
 
-CTRL-C & -D are mostly used during debugging, CTRL-A is mostly used by the plugins.
+# Projects
 
-From the REPL we can already test some sensors and actuators. For example, you can type the following:
+## LedStrip
+we have 50 rgb led ring `ws2812` you can send a message to the ledring and let them make a full circle. 
+when you finish that, you can see there is 1 empty pin on the led ring, you can couple them to any other `ws2812` output of ring 1 -> input of ring 2. 
+so can you make longer and complicated designs. you can use the lib `neopixel` from adafruit. In essence this lib will create the message you send trough the pipeline, 
+what every led is doing, it takes the first tuple (r,g,b) and execute it, after that it passes the rest of the message to the next pixel. 
+This led is getting 1 led shorter message till message is empty. therefore you can couple more ledstrips to 1. 
+### extra:
+- add more rings / individual `ws2812` or strips to the simulation.
+- add mqtt to device and control the led-ring colors via mqtt
 
-- `import machine` -> Imports a MicroPython-specific library for the use of pins, WiFi, PWM etc.
-- `led_pin = machine.Pin(2, machine.Pin.OUT)` -> Sets the correct pin as a output pin (onboard led pin is 2).
-- `led_pin.value(1)` -> Turns the led off.
-- `led_pin.value(0)` -> Turns the led on.
+## Display Temp
+we gonna make 2 devices, 1 with a dht22 sensor for reading out temp and humidity
+and 1 for displaying the temp on a display.
 
-Congratz, if everything is correct you have made the led blink :smile:!
 
-## Write Hello World
-
-To let the device behave as it should when powering on, some files should be writen to the device. There normally are
-at least 2 files on the microcontroller:
-
-- boot.py
-- main.py
-
-Usually, `boot.py` is not used in small projects. `boot.py` is run when powering on/rebooting the device. You can handle
-things here like updates, import packages, setting some important settings/globals etc. You can see `boot.py` as a setup
-script for the device before entering the main program. After `boot.py` completes, it will automatically run `main.py`.
-(Functions defined in `boot.py` are still available in `main.py`.) You don't have to call `main.py` from `boot.py`.
-
-Let's make `boot.py` and `main.py` files in the project folder (locally) and write our first program. Write a main-loop
-that prints "hello world" to the terminal and blinks the onboard LED to notify the user that a message is sent.
-
-Note: if the program finishes (or you stop it with CTRL-C) all variables/object etc. are still in memory and can be used
-in the REPL.
-
-For more information what Pins you can use and what to do with them, see the picture below.
-
-After you succeed, fiddle with it until the next assignment. For example, make the onboard LED send morse code.
-
-![NodeMCU-32S-details-3](https://github.com/Raytesnel/micropython_ordina/assets/66633722/1ac5c0e8-ff98-4b04-91a8-1eea7eee7402)
-
-# Car Project
-
-The group will be split in small team, that will work on 3 different projects (choose one to work on):
-
-- [Drive Team](/module_drive/README.md#drive-team)
-- [Sensor Team](/module_input/README.md#input-team)
-- [Feedback Team](/module_feedback/README.md#feedback-team)
-
-## IoT
-
-Personally, I think the two main strengths of microcontrollers are:
-
-1. Fast start up and power down, which is great for battery-powered projects. (Check
-   [deepsleep](https://docs.micropython.org/en/latest/esp32/quickref.html#deep-sleep-mode) for more information.)
-2. WiFi / BLE capabilities. You can really use microservices to make a huge system. For now, we focus on WiFi and especially
-   on the communication protocol [MQTT library](https://github.com/peterhinch/micropython-mqtt). MQTT is a messaging protocol
-   that allows you to subscibe to topics and publish messages to a topic without too much hassle.
-   For example, a temperature sensor publishes `30°C` on topic `/livingroom/temperature`, while the radiator is listening on
-   the same topic. Therefore, the radiator can switch off when it receives the `30°C`.
-   
-   ![content](https://i0.wp.com/randomnerdtutorials.com/wp-content/uploads/2018/12/MQTT-Diagram.png?w=750&quality=100&strip=all&ssl=1)
-
-## Assignment
-
-In the car project, we are going to communicate with eachother via MQTT. For this, use the `umqtt.simple` library to log into
-the MQTT server [umqq.simple github page](https://github.com/micropython/micropython-lib/tree/master/micropython/umqtt.simple)
-The login address and login password are shared on the screen. To check if your device is connected, a welcome message on the
-home topic `/home` has been published (retained).
-
-The goal of the assignment is to rotate the motor faster or slower (drive team) depending on the distance of an object to the sensor
-(sensor team), and visualize that speed with the LED-strips (feedback team). Subscribe to and publish on topics, make agreements
-together about how and what to publish.
-
-Good luck! And I hope you enjoy it :)
-
-# Extra's
 
 ## Other libraries
 
