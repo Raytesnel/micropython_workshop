@@ -28,6 +28,6 @@ while True:
     delay = MIN_DELAY + normalized * MAX_EXTRA_DELAY
 
     step_pin.value(1)
-    time.sleep(delay)
+    time.sleep(delay) #< no input can be read when asleep
     step_pin.value(0)
-    time.sleep(delay)
+    time.sleep(delay) #< no input can be read when asleep

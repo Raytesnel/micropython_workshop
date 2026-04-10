@@ -2,7 +2,6 @@ import network
 import time
 from machine import Pin, I2C, SoftI2C
 from umqtt.simple import MQTTClient
-import lcd_api
 from i2c_lcd import I2cLcd
 
 # ---------- LCD ----------

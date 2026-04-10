@@ -15,9 +15,9 @@
   "connections": [
     [ "esp:TX", "$serialMonitor:RX", "", [] ],
     [ "esp:RX", "$serialMonitor:TX", "", [] ],
-    [ "ring1:GND", "esp:GND.2", "black", [ "v67.2", "h-105.6", "v-215.8" ] ],
-    [ "ring1:VCC", "esp:VIN", "red", [ "v48", "h-86.41", "v-187.1" ] ],
-    [ "ring1:DIN", "esp:D5", "green", [ "v38.4", "h76.79", "v-244.7" ] ]
+    [ "ring1:GND", "esp:CMD", "black", [ "v19.2", "h-67.2", "v-105.6" ] ],
+    [ "ring1:VCC", "esp:5V", "red", [ "v48", "h-86.4", "v-124.8" ] ],
+    [ "ring1:DIN", "esp:5", "green", [ "v38.4", "h67.2", "v-201.6" ] ]
   ],
   "dependencies": {}
 }

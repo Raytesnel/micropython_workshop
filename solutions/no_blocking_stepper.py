@@ -42,45 +42,45 @@ while True:
 
 # or really no time sleeps 
 
-# from machine import Pin, ADC, Timer
-# import time 
-# pot = ADC(Pin(34))
-# pot.atten(ADC.ATTN_11DB)
+from machine import Pin, ADC, Timer
+import time
+pot = ADC(Pin(34))
+pot.atten(ADC.ATTN_11DB)
 
-# dir_pin = Pin(4, Pin.OUT)
-# step_pin = Pin(16, Pin.OUT)
+dir_pin = Pin(4, Pin.OUT)
+step_pin = Pin(16, Pin.OUT)
 
-# direction = 0
-# speed_us = 2000
+direction = 0
+speed_us = 2000
 
-# last_step_time = 0
+last_step_time = 0
 
-# def read_pot(timer):
-#     global direction, speed_us
+def read_pot(timer):
+    global direction, speed_us
 
-#     value = pot.read()
+    value = pot.read()
 
-#     direction = 1 if value > 2048 else 0
-#     dir_pin.value(direction)
+    direction = 1 if value > 2048 else 0
+    dir_pin.value(direction)
 
-#     normalized = min(1.0, abs(value - 2048) / 2048)
-#     speed_us = int(500 + normalized * 5000)
-
-
-# def step_tick(timer):
-#     global last_step_time, speed_us
-
-#     now = time.ticks_us()
-
-#     # skip if not enough time passed
-#     if time.ticks_diff(now, last_step_time) < speed_us:
-#         return
-
-#     last_step_time = now
-
-#     step_pin.value(1)
-#     step_pin.value(0)
+    normalized = min(1.0, abs(value - 2048) / 2048)
+    speed_us = int(500 + normalized * 5000)
 
 
-# Timer(0).init(period=50, mode=Timer.PERIODIC, callback=read_pot)
-# Timer(1).init(period=1, mode=Timer.PERIODIC, callback=step_tick)
+def step_tick(timer):
+    global last_step_time, speed_us
+
+    now = time.ticks_us()
+
+    # skip if not enough time passed
+    if time.ticks_diff(now, last_step_time) < speed_us:
+        return
+
+    last_step_time = now
+
+    step_pin.value(1)
+    step_pin.value(0)
+
+
+Timer(0).init(period=50, mode=Timer.PERIODIC, callback=read_pot)
+Timer(1).init(period=1, mode=Timer.PERIODIC, callback=step_tick)

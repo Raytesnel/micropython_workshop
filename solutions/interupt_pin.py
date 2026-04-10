@@ -20,27 +20,27 @@ while True:
     time.sleep(5)
 
 
-# if flag is used but this is only nice if you have time to waiton the for loop:
+# if flag is used but this is only nice if you have time to waiting the for loop:
 
 
-# import time
+import time
 
-# led = Pin(2, Pin.OUT)
-# button = Pin(4, Pin.IN, Pin.PULL_UP)
+led = Pin(2, Pin.OUT)
+button = Pin(4, Pin.IN, Pin.PULL_UP)
 
-# pressed = False
+pressed = False
 
-# def irq_handler(pin):
-#     global pressed
-#     pressed = True
+def irq_handler(pin):
+    global pressed
+    pressed = True
 
-# button.irq(trigger=Pin.IRQ_FALLING, handler=irq_handler)
+button.irq(trigger=Pin.IRQ_FALLING, handler=irq_handler)
 
-# while True:
-#     if pressed:
-#         print("interrupt handled in main loop")
-#         led.value(not led.value())
-#         pressed = False
+while True:
+    if pressed:
+        print("interrupt handled in main loop")
+        led.value(not led.value())
+        pressed = False
 
-#     print("Wololo")
-#     time.sleep(5)
+    print("Wololo")
+    time.sleep(5)
